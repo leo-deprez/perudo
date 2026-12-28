@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/icon.png" width="96" alt="Icône Perudo">
+  <img src="favicon.svg" width="96" alt="Icône Perudo">
 </p>
 
 <h1 align="center">Perudo – lanceur de dés</h1>
