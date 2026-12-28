@@ -31,7 +31,7 @@ Le 1 (Paco, joker) est représenté par une tête de toucan. Chaque joueur utili
 - Jusqu'à 5 dés, tout sur un seul écran
 - Animation de lancer et vibration
 - Français / anglais
-- 6 couleurs de dés
+- 5 couleurs de dés, plus un dé aléatoire (20 couleurs surprises)
 - Les dés restent en mémoire si l'écran se verrouille
 - Thème clair et sombre
 

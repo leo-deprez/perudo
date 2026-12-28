@@ -107,7 +107,9 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 .sw button{display:grid;justify-items:center;gap:6px;padding:12px 6px;min-height:0;background:rgba(0,0,0,.14);color:var(--ink);font-weight:700;font-size:15px;border-radius:18px}
 .sw button svg{width:62%;max-width:90px}
 .sw button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink);background:rgba(0,0,0,.22)}
-.pick h2{font-size:clamp(44px,15vw,72px)!important}
+.pick h2{font-size:clamp(40px,14vw,72px)!important;display:flex;align-items:center;justify-content:center;gap:.16em}
+#logo{--pip:var(--ink);--die:var(--bg);flex:none;width:1.05em;height:1.05em}
+#logo svg{display:block;width:100%;height:100%}
 .pick p{margin:0;font-weight:700;font-size:18px}
 .seg{display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(0,0,0,.14);width:min(100%,460px)}
 .seg button{flex:1;background:transparent;color:var(--ink);font-weight:700}
@@ -116,7 +118,7 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 @media (max-height:620px){.pick{gap:12px}.sw button{padding:8px 6px}.sw button svg{width:44px}}
 </style>
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickH">
-  <h2 id="pickH">Perudo</h2>
+  <h2 id="pickH"><span id="logo"></span>Perudo</h2>
   <div class="seg" id="seg" role="group">
     <button data-l="fr" lang="fr">Français</button>
     <button data-l="en" lang="en">English</button>
@@ -135,19 +137,28 @@ const T={
     shaking:'Lancement des dés…',outTitle:'Tu es éliminé',outSub:'Appuie sur Nouvelle partie pour rejouer',
     lost:n=>`Un dé en moins, il t'en reste ${n}`,won:n=>`Un dé regagné, tu en as ${n}`,gone:'Plus de dés : tu es éliminé',resetDone:'Partie réinitialisée : 5 dés',
     paco:'Paco',minus:'Perdre un dé',plus:'Regagner un dé',count:'Nombre de dés',reset:'Réinitialiser la partie à 5 dés',cup:'Maintenir pour regarder ses dés',pick:'Couleur de tes dés',play:'Jouer',resume:'Reprendre la partie',color:'Accueil : langue et couleur',
-    cols:{orange:'Orange',red:'Rouge',blue:'Bleu',green:'Vert',yellow:'Jaune',purple:'Violet'}},
+    cols:{orange:'Orange',random:'Aléatoire',blue:'Bleu',green:'Vert',yellow:'Jaune',purple:'Violet'}},
   en:{die:'die',dice:'dice',out:'Out',roll:'Roll',newGame:'New game',reveal:'Reveal',hide:'Hide',lose:'Lost −1',win:'Calza +1',sure:'Sure?',
     start:'Roll your dice',startSub:'Then hold your finger here to peek',shakeSub:'Shake your phone or tap Roll',hidden:'Dice hidden',hiddenSub:'Hold your finger to peek',
     shaking:'Rolling the dice…',outTitle:"You're out",outSub:'Tap New game to play again',
     lost:n=>`One die down, ${n} left`,won:n=>`Die won back, you have ${n}`,gone:"No dice left: you're out",resetDone:'Game reset: 5 dice',
     paco:'Paco',minus:'Lose a die',plus:'Win a die back',count:'Number of dice',reset:'Reset the game to 5 dice',cup:'Hold to peek at your dice',pick:'Your dice color',play:'Play',resume:'Resume game',color:'Home: language and color',
-    cols:{orange:'Orange',red:'Red',blue:'Blue',green:'Green',yellow:'Yellow',purple:'Purple'}}
+    cols:{orange:'Orange',random:'Random',blue:'Blue',green:'Green',yellow:'Yellow',purple:'Purple'}}
 };
 const P={1:[5],2:[3,7],3:[3,5,7],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 const toucan='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 92C4 70 4 48 11 35 18 21 34 17 43 25 37 38 38 52 46 62 41 72 40 82 42 92Z" fill="var(--pip)"/><circle cx="27" cy="39" r="6.5" fill="var(--die)"/><path d="M49 25C68 15 91 25 95 54 82 45 66 44 45 48 43 40 45 32 49 25Z" fill="var(--pip)"/><path d="M46 53C62 49 76 50 86 56 74 63 60 65 51 61 48 59 47 56 46 53Z" fill="var(--pip)"/><path d="M80 25 74 46" stroke="var(--die)" stroke-width="4"/></svg>';
-const C={orange:['#ff7a1a','#c24a00','#2a1205','#4a1f08'],red:['#e5383b','#a4161a','#2a0809','#4d1012'],blue:['#3d8bfd','#1a4fa0','#0b1730','#16305e'],
+const C={orange:['#ff7a1a','#c24a00','#2a1205','#4a1f08'],blue:['#3d8bfd','#1a4fa0','#0b1730','#16305e'],
   green:['#2fb36b','#1b7a45','#08200f','#13402a'],yellow:['#f7c531','#b98500','#2a2205','#4a3a08'],purple:['#9a66e0','#5b2fa0','#1a0e2c','#35205a']};
-const pip=c=>c==='yellow'?'#2a1205':'#fffaf3';
+const MAIN=Object.keys(C);
+// Réserve de 20 couleurs pour le dé aléatoire ; les teintes foncées sont calculées
+const POOL=['#ffd6a5','#ff5d73','#ff8fab','#f26bc2','#d65db1','#c77dff','#8f8bff','#4cc9f0','#22b8cf','#2ec4b6','#63e6be','#8ac926','#c0e218','#b5a642','#ff9e6d','#d98e5f','#b08968','#a3b18a','#adb5bd','#f1e3c6'];
+const dark=(h,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+POOL.forEach((h,i)=>C['x'+i]=[h,dark(h,.48),dark(h,.15),dark(h,.32)]);
+const lum=h=>[1,3,5].reduce((s,i,k)=>s+[.2126,.7152,.0722][k]*(parseInt(h.slice(i,i+2),16)/255)**2.2,0);
+const pip=c=>lum(C[c][0])>.42?'#2a1205':'#fffaf3';
+const draw20=()=>{let k;do k='x'+Math.floor(Math.random()*POOL.length);while(k===col);return k};
+const randSvg=c=>{const on=!MAIN.includes(c),q=on?pip(c):'#fffaf3';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="rc"><rect x="4" y="3" width="92" height="88" rx="20"/></clipPath></defs><rect x="4" y="10" width="92" height="88" rx="20" fill="${on?C[c][1]:'#2a1205'}"/><g clip-path="url(#rc)">${on?`<path fill="${C[c][0]}" d="M0 0h100v100H0z"/>`:['#e5383b','#b98500','#1b7a45','#1a7f9c','#5b2fa0','#c2408f'].map((f,i)=>{const p=n=>`${50+90*Math.cos(n*Math.PI/3)} ${47+90*Math.sin(n*Math.PI/3)}`;return `<path fill="${f}" d="M50 47L${p(i)}L${p(i+1)}z"/>`}).join('')}</g><path d="M36 35c0-19 29-19 29 0 0 12-15 12-15 23" fill="none" stroke="${q}" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="74" r="6.5" fill="${q}"/></svg>`};
 const dieSvg=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="10" width="92" height="88" rx="20" fill="${C[c][1]}"/><rect x="4" y="3" width="92" height="88" rx="20" fill="${C[c][0]}"/><g fill="${pip(c)}"><circle cx="28" cy="25" r="9"/><circle cx="72" cy="25" r="9"/><circle cx="50" cy="47" r="9"/><circle cx="28" cy="69" r="9"/><circle cx="72" cy="69" r="9"/></g></svg>`;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let st={n:5,dice:[],open:false};
@@ -163,10 +174,11 @@ function applyColor(){const c=C[col]||C.orange,r=document.documentElement.style;
   document.querySelector('meta[name=theme-color]').setAttribute('content',c[0])}
 const behind=on=>document.querySelectorAll('header,main,footer').forEach(e=>e.inert=on);
 function home(){
-  const c=C[col]?col:'orange';
+  const c=C[col]?col:'orange',rnd=!MAIN.includes(c);
   $('pickT').textContent=t.pick;
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
-  $('sw').innerHTML=Object.keys(C).map(k=>`<button data-c="${k}" aria-pressed="${k===c}">${dieSvg(k)}${t.cols[k]}</button>`).join('');
+  $('sw').innerHTML=MAIN.map(k=>`<button data-c="${k}" aria-pressed="${k===c}">${dieSvg(k)}${t.cols[k]}</button>`).join('')+
+    `<button data-c="random" aria-pressed="${rnd}">${randSvg(c)}${t.cols.random}</button>`;
   $('play').textContent=st.n<5||st.dice.length?t.resume:t.play;
 }
 function showPick(){home();$('pick').classList.add('on');behind(true)}
@@ -284,9 +296,10 @@ document.addEventListener('pointerdown',()=>{if(!lock)wake()},{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lock=null;wake()}});
 
 $('color').onclick=showPick;
-$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;applyColor();save();home();$('sw').querySelector(`[data-c=${col}]`).focus()};
+$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;col=k==='random'?draw20():k;applyColor();save();home();$('sw').querySelector(`[data-c=${k}]`).focus()};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;t=T[lang];draw();home()};
 $('play').onclick=()=>{askMotion();$('pick').classList.remove('on');behind(false);$('roll').focus({preventScroll:true})};
+$('logo').innerHTML=toucan;
 applyColor();
 draw();
 showPick();
