@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Perudo">
 <meta name="theme-color" content="#ff7a1a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ff7a1a,#2a1205);--deep:light-dark(#c24a00,#4a1f08);--cup:#ff7a1a;--ink:light-dark(#2a1205,#ffe9d6);--die:#fffaf3;--pip:#2a1205;--acc:#1b6fd1;--red:#b3261e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -110,9 +110,17 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 .sw button{display:grid;justify-items:center;gap:6px;padding:12px 6px;min-height:0;background:rgba(0,0,0,.14);color:var(--ink);font-weight:700;font-size:15px;border-radius:18px}
 .sw button svg{width:62%;max-width:90px}
 .sw button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink);background:rgba(0,0,0,.22)}
-.pick h2{font-size:clamp(40px,14vw,72px)!important;display:flex;align-items:center;justify-content:center;gap:.16em}
-#logo{--pip:var(--ink);--die:var(--bg);flex:none;width:1.05em;height:1.05em}
-#logo svg{display:block;width:100%;height:100%}
+.pick h2{font-size:clamp(40px,14vw,72px)!important;display:flex;align-items:center;justify-content:center;gap:.04em}
+#logo{flex:none;width:1.75em;height:1.5em}
+/* Titre façon autocollant : liseré clair, contour noir, puis lettres jaunes */
+.word{display:grid;font-family:"Lilita One",Rubik,system-ui,sans-serif;font-weight:400;line-height:1.1;padding:0 .12em}
+.word b{grid-area:1/1;display:flex;font-weight:inherit;letter-spacing:.035em}
+.word i{font-style:normal;transform:rotate(var(--r,0deg)) translateY(var(--y,0))}
+.word i:nth-child(1){--r:-6deg;--y:.01em}.word i:nth-child(2){--r:4deg;--y:-.03em}.word i:nth-child(3){--r:-3deg;--y:.03em}
+.word i:nth-child(4){--r:4deg;--y:-.02em}.word i:nth-child(5){--r:-4deg;--y:.02em}.word i:nth-child(6){--r:7deg;--y:-.03em}
+.word b:nth-child(1){color:#fffaf3;-webkit-text-stroke:.3em #fffaf3;stroke-linejoin:round}
+.word b:nth-child(2){color:#1f130c;-webkit-text-stroke:.17em #1f130c;text-shadow:0 .05em 0 #1f130c}
+.word b:nth-child(3) i{background:linear-gradient(#ffd84a 35%,#ff8a1f 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pick p{margin:0;font-weight:700;font-size:18px}
 .seg{display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(0,0,0,.14);width:min(100%,460px)}
 .seg button{flex:1;background:transparent;color:var(--ink);font-weight:700}
@@ -120,9 +128,13 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 #play{width:min(100%,460px);min-height:60px;background:var(--ink);color:var(--bg);font-size:22px;font-weight:800}
 #fresh{width:min(100%,460px);background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;margin-top:-8px}
 @media (max-height:620px){.pick{gap:12px}#fresh{margin-top:-4px}#play{min-height:52px}.sw button{padding:8px 6px}.sw button svg{width:44px}}
+@media (max-height:530px){.pick{gap:8px;padding-block:8px}.pick h2{font-size:38px!important}.seg button{min-height:44px}#fresh{margin-top:0}}
 </style>
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickH">
-  <h2 id="pickH"><span id="logo"></span>Perudo</h2>
+  <h2 id="pickH" aria-label="Perudo">
+    <svg id="logo" viewBox="0 6 100 86" aria-hidden="true"><g transform="translate(50 50) scale(.88) translate(-54.5 -54)"><g fill="#fffaf3" stroke="#fffaf3" stroke-width="12.5" stroke-linejoin="round"><path d="M9 92C5 72 5 56 10 43 15 27 29 20 41 27 38 40 38 52 44 62 40 72 39 82 40 92Z"/><path d="M40 28C58 8 100 14 104 62 90 50 66 47 40 52 36 44 36 35 40 28Z"/><path d="M40 52C62 47 80 50 93 57 80 71 60 73 47 66 42 62 40 58 40 52Z"/></g><g stroke="#1f130c" stroke-width="4.5" stroke-linejoin="round"><path d="M9 92C5 72 5 56 10 43 15 27 29 20 41 27 38 40 38 52 44 62 40 72 39 82 40 92Z" fill="#1f130c"/></g><path d="M22 92C18 77 19 62 29 55 35 51 40 55 44 62 40 72 39 82 40 92Z" fill="#fffaf3"/><g stroke="#1f130c" stroke-width="4.5" stroke-linejoin="round"><path d="M40 52C62 47 80 50 93 57 80 71 60 73 47 66 42 62 40 58 40 52Z" fill="#f4511e"/><path d="M40 28C58 8 100 14 104 62 90 50 66 47 40 52 36 44 36 35 40 28Z" fill="#ffc928"/></g><path d="M68 17C88 20 100 38 102 59 92 52 82 50 72 49 78 38 76 26 68 17Z" fill="#ff8a1f"/><path d="M91 29C99 37 103 48 104 62 100 58 96 56 91 54 94 45 94 37 91 29Z" fill="#1f130c"/><path d="M40 28C58 8 100 14 104 62 90 50 66 47 40 52 36 44 36 35 40 28Z" fill="none" stroke="#1f130c" stroke-width="4.5" stroke-linejoin="round"/><path d="M50 29C58 22 68 20 77 23" fill="none" stroke="#fff3b8" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="41" r="8" fill="#35c3f0"/><circle cx="26" cy="41" r="4.6" fill="#1f130c"/><circle cx="27.8" cy="39.2" r="1.7" fill="#fff"/></g></svg>
+    <span class="word" aria-hidden="true"><b><i>P</i><i>e</i><i>r</i><i>u</i><i>d</i><i>o</i></b><b><i>P</i><i>e</i><i>r</i><i>u</i><i>d</i><i>o</i></b><b><i>P</i><i>e</i><i>r</i><i>u</i><i>d</i><i>o</i></b></span>
+  </h2>
   <div class="seg" id="seg" role="group">
     <button data-l="fr" lang="fr">Français</button>
     <button data-l="en" lang="en">English</button>
@@ -345,7 +357,6 @@ $('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.da
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;t=T[lang];draw();home()};
 $('fresh').onclick=()=>{st={n:5,dice:[],open:false};draw();$('play').click()};
 $('play').onclick=()=>{askMotion();play('tap');$('pick').classList.remove('on');behind(false);$('roll').focus({preventScroll:true})};
-$('logo').innerHTML=toucan;
 applyColor();
 draw();
 showPick();
