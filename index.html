@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Perudo</title>
-<meta name="claude:search" content="Un lanceur de dés pour jouer au Perudo (Dudo, menteur, liar's dice) sur téléphone quand il manque des dés, en français ou en anglais, sur un seul écran. On secoue un gobelet animé pour lancer jusqu'à 5 dés cachés, on maintient le doigt pour regarder discrètement, on les révèle à la table, puis on perd ou regagne un dé jusqu'à l'élimination. Thème orange vif, gros dés dessinés avec le Paco en étoile.">
+<meta name="claude:search" content="Un lanceur de dés pour jouer au Perudo (Dudo, menteur, liar's dice) sur téléphone quand il manque des dés, en français ou en anglais, sur un seul écran. On secoue un gobelet animé pour lancer jusqu'à 5 dés cachés, on maintient le doigt pour regarder discrètement, on les révèle à la table, puis on perd ou regagne un dé jusqu'à l'élimination. Écran d'accueil pour choisir la langue et la couleur ; gros dés de la couleur choisie à l'accueil, avec une tête de toucan pour le Paco.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ff7a1a,#2a1205);--deep:light-dark(#c24a00,#4a1f08);--ink:light-dark(#2a1205,#ffe9d6);--die:#fffaf3;--pip:#2a1205;--acc:#1b6fd1;--red:#b3261e}
+:root{color-scheme:light dark;--bg:light-dark(#ff7a1a,#2a1205);--deep:light-dark(#c24a00,#4a1f08);--cup:#ff7a1a;--ink:light-dark(#2a1205,#ffe9d6);--die:#fffaf3;--pip:#2a1205;--acc:#1b6fd1;--red:#b3261e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden}
@@ -28,8 +28,8 @@ button:disabled{opacity:.4;cursor:default}
 </head>
 <body>
 <style>
-header{flex:none;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;max-width:720px;width:100%;margin:0 auto}
-h1{font-size:clamp(22px,7vw,36px);line-height:1;margin:0 auto 0 0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;max-width:720px;width:100%;margin:0 auto}
+#color{display:grid;place-items:center}
 .count{flex:none;display:flex;align-items:center;background:var(--deep);color:#fff;border-radius:14px;padding:2px}
 .count button{background:transparent;color:#fff;font-size:22px;width:42px;min-height:44px;padding:0}
 .count b{min-width:3.8em;text-align:center;font-weight:700;font-size:15px}
@@ -38,13 +38,12 @@ h1{font-size:clamp(22px,7vw,36px);line-height:1;margin:0 auto 0 0;font-weight:80
 #reset.sure{background:var(--red);color:#fff;box-shadow:none;font-size:14px}
 </style>
 <header>
-  <h1>Perudo</h1>
+  <button class="hb" id="color"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v10h12V10"/></svg></button>
   <div class="count" id="count">
     <button id="minus">−</button>
     <b id="nb">5 dés</b>
     <button id="plus">+</button>
   </div>
-  <button class="hb" id="lang">EN</button>
   <button class="hb" id="reset">↺</button>
 </header>
 
@@ -52,9 +51,9 @@ h1{font-size:clamp(22px,7vw,36px);line-height:1;margin:0 auto 0 0;font-weight:80
 main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:720px;width:100%;margin:0 auto;padding:10px 12px 6px;gap:6px}
 .table{flex:1;min-height:0;position:relative;background:var(--deep);border-radius:24px;padding:12px;display:grid;place-items:center;overflow:hidden}
 .dice{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--g,12px);width:var(--w,100%)}
-.d{width:var(--s,90px);aspect-ratio:1;background:var(--die);border-radius:20%;padding:14%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);box-shadow:0 5px 0 rgba(0,0,0,.25)}
-.d i{width:72%;aspect-ratio:1;border-radius:50%;background:var(--pip);place-self:center}
-.d.paco{background:#ffd23f;place-items:center;grid-template:1fr/1fr;padding:8%}
+.d{width:var(--s,90px);aspect-ratio:1;background:var(--die);border-radius:20%;padding:calc(var(--s,90px)*.12);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.d i{width:82%;aspect-ratio:1;border-radius:50%;background:var(--pip);place-self:center}
+.d.paco{place-items:center;grid-template:1fr/1fr;padding:calc(var(--s,90px)*.1)}
 .d.paco svg{width:100%;height:100%}
 .d.roll{animation:tumble .6s cubic-bezier(.2,.9,.3,1.25) both}
 @keyframes tumble{0%{transform:translateY(-70%) rotate(-260deg) scale(.5);opacity:0}60%{transform:translateY(6%) rotate(12deg) scale(1.04);opacity:1}80%{transform:translateY(-3%) rotate(-4deg)}100%{transform:none}}
@@ -74,7 +73,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:720px;widt
   <div class="table" id="table">
     <div class="dice" id="dice"></div>
     <div class="cup" id="cup" role="button" tabindex="0">
-      <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M18 8h64l-10 74H28z" fill="#ff7a1a"/><path d="M14 4h72v10H14zM24 82h52v6H24z" fill="#ffd23f"/><path d="M30 30h40M33 50h34" stroke="#c24a00" stroke-width="4" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M18 8h64l-10 74H28z" style="fill:var(--cup)"/><path d="M14 4h72v10H14zM24 82h52v6H24z" fill="#ffd23f"/><path d="M30 30h40M33 50h34" style="stroke:var(--deep)" stroke-width="4" stroke-linecap="round"/></svg>
       <p id="cupTxt"></p>
       <small id="cupSub"></small>
     </div>
@@ -99,6 +98,33 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
   <button id="win"></button>
 </footer>
 
+<style>
+.pick{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.pick.on{display:flex}
+.pick h2{margin:0;font-size:clamp(26px,7vw,40px);line-height:1.05;font-weight:800;text-align:center}
+.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,460px)}
+.sw button{display:grid;justify-items:center;gap:6px;padding:12px 6px;min-height:0;background:rgba(0,0,0,.14);color:var(--ink);font-weight:700;font-size:15px;border-radius:18px}
+.sw button svg{width:62%;max-width:90px}
+.sw button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink);background:rgba(0,0,0,.22)}
+.pick h2{font-size:clamp(44px,15vw,72px)!important}
+.pick p{margin:0;font-weight:700;font-size:18px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:18px;background:rgba(0,0,0,.14);width:min(100%,460px)}
+.seg button{flex:1;background:transparent;color:var(--ink);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#play{width:min(100%,460px);min-height:60px;background:var(--ink);color:var(--bg);font-size:22px;font-weight:800}
+@media (max-height:620px){.pick{gap:12px}.sw button{padding:8px 6px}.sw button svg{width:44px}}
+</style>
+<div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickH">
+  <h2 id="pickH">Perudo</h2>
+  <div class="seg" id="seg" role="group">
+    <button data-l="fr" lang="fr">Français</button>
+    <button data-l="en" lang="en">English</button>
+  </div>
+  <p id="pickT"></p>
+  <div class="sw" id="sw"></div>
+  <button id="play"></button>
+</div>
+
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -107,26 +133,45 @@ const T={
     start:'Lance tes dés',startSub:'Puis maintiens le doigt ici pour regarder',hidden:'Dés cachés',hiddenSub:'Maintiens le doigt pour regarder',
     shaking:'Ça secoue…',outTitle:'Tu es éliminé',outSub:'Appuie sur Nouvelle partie pour rejouer',
     lost:n=>`Un dé en moins, il t'en reste ${n}`,won:n=>`Un dé regagné, tu en as ${n}`,gone:'Plus de dés : tu es éliminé',resetDone:'Partie réinitialisée : 5 dés',
-    paco:'Paco',minus:'Perdre un dé',plus:'Regagner un dé',count:'Nombre de dés',reset:'Réinitialiser la partie à 5 dés',lang:'Switch to English',cup:'Maintenir pour regarder ses dés',other:'EN'},
+    paco:'Paco',minus:'Perdre un dé',plus:'Regagner un dé',count:'Nombre de dés',reset:'Réinitialiser la partie à 5 dés',cup:'Maintenir pour regarder ses dés',pick:'Couleur de tes dés',play:'Jouer',resume:'Reprendre la partie',color:'Accueil : langue et couleur',
+    cols:{orange:'Orange',red:'Rouge',blue:'Bleu',green:'Vert',yellow:'Jaune',purple:'Violet'}},
   en:{die:'die',dice:'dice',out:'Out',roll:'Roll',newGame:'New game',reveal:'Reveal',hide:'Hide',lose:'Lost −1',win:'Calza +1',sure:'Sure?',
     start:'Roll your dice',startSub:'Then hold your finger here to peek',hidden:'Dice hidden',hiddenSub:'Hold your finger to peek',
     shaking:'Shaking…',outTitle:"You're out",outSub:'Tap New game to play again',
     lost:n=>`One die down, ${n} left`,won:n=>`Die won back, you have ${n}`,gone:"No dice left: you're out",resetDone:'Game reset: 5 dice',
-    paco:'Paco',minus:'Lose a die',plus:'Win a die back',count:'Number of dice',reset:'Reset the game to 5 dice',lang:'Passer en français',cup:'Hold to peek at your dice',other:'FR'}
+    paco:'Paco',minus:'Lose a die',plus:'Win a die back',count:'Number of dice',reset:'Reset the game to 5 dice',cup:'Hold to peek at your dice',pick:'Your dice color',play:'Play',resume:'Resume game',color:'Home: language and color',
+    cols:{orange:'Orange',red:'Red',blue:'Blue',green:'Green',yellow:'Yellow',purple:'Purple'}}
 };
 const P={1:[5],2:[3,7],3:[3,5,7],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
-const star='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l12 30 32 2-25 20 9 32-28-18-28 18 9-32L6 38l32-2z" fill="#c24a00"/><circle cx="50" cy="52" r="9" fill="#fffaf3"/></svg>';
+const toucan='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 92C4 70 4 48 11 35 18 21 34 17 43 25 37 38 38 52 46 62 41 72 40 82 42 92Z" fill="var(--pip)"/><circle cx="27" cy="39" r="6.5" fill="var(--die)"/><path d="M49 25C68 15 91 25 95 54 82 45 66 44 45 48 43 40 45 32 49 25Z" fill="var(--pip)"/><path d="M46 53C62 49 76 50 86 56 74 63 60 65 51 61 48 59 47 56 46 53Z" fill="var(--pip)"/><path d="M80 25 74 46" stroke="var(--die)" stroke-width="4"/></svg>';
+const C={orange:['#ff7a1a','#c24a00','#2a1205','#4a1f08'],red:['#e5383b','#a4161a','#2a0809','#4d1012'],blue:['#3d8bfd','#1a4fa0','#0b1730','#16305e'],
+  green:['#2fb36b','#1b7a45','#08200f','#13402a'],yellow:['#f7c531','#b98500','#2a2205','#4a3a08'],purple:['#9a66e0','#5b2fa0','#1a0e2c','#35205a']};
+const pip=c=>c==='yellow'?'#2a1205':'#fffaf3';
+const dieSvg=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="10" width="92" height="88" rx="20" fill="${C[c][1]}"/><rect x="4" y="3" width="92" height="88" rx="20" fill="${C[c][0]}"/><g fill="${pip(c)}"><circle cx="28" cy="25" r="9"/><circle cx="72" cy="25" r="9"/><circle cx="50" cy="47" r="9"/><circle cx="28" cy="69" r="9"/><circle cx="72" cy="69" r="9"/></g></svg>`;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let st={n:5,dice:[],open:false};
 try{const s=JSON.parse(localStorage.getItem('perudo')||'null');if(s&&typeof s.n==='number')st=s}catch(e){}
 let lang='fr';
 try{lang=localStorage.getItem('perudo-lang')||''}catch(e){}
 if(!T[lang])lang=/^fr/i.test(navigator.language||'')?'fr':'en';
-let t=T[lang],shaking=false;
-const save=()=>{try{localStorage.setItem('perudo',JSON.stringify(st));localStorage.setItem('perudo-lang',lang)}catch(e){}};
+let t=T[lang],shaking=false,col='';
+try{col=localStorage.getItem('perudo-color')||''}catch(e){}
+const save=()=>{try{localStorage.setItem('perudo',JSON.stringify(st));localStorage.setItem('perudo-lang',lang);if(col)localStorage.setItem('perudo-color',col)}catch(e){}};
+function applyColor(){const c=C[col]||C.orange,r=document.documentElement.style;
+  r.setProperty('--bg',`light-dark(${c[0]},${c[2]})`);r.setProperty('--deep',`light-dark(${c[1]},${c[3]})`);r.setProperty('--cup',c[0]);r.setProperty('--die',c[0]);r.setProperty('--pip',pip(C[col]?col:'orange'));
+  document.querySelector('meta[name=theme-color]').setAttribute('content',c[0])}
+const behind=on=>document.querySelectorAll('header,main,footer').forEach(e=>e.inert=on);
+function home(){
+  const c=C[col]?col:'orange';
+  $('pickT').textContent=t.pick;
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  $('sw').innerHTML=Object.keys(C).map(k=>`<button data-c="${k}" aria-pressed="${k===c}">${dieSvg(k)}${t.cols[k]}</button>`).join('');
+  $('play').textContent=st.n<5||st.dice.length?t.resume:t.play;
+}
+function showPick(){home();$('pick').classList.add('on');behind(true)}
 
 const face=(v,anim,i)=>{const a=anim?` roll" style="animation-delay:${i*70}ms`:'';
-  return v===1?`<div class="d paco${a}" aria-label="${t.paco}">${star}</div>`:`<div class="d${a}" aria-label="${v}">${Array.from({length:9},(_,k)=>P[v].includes(k+1)?'<i></i>':'<span></span>').join('')}</div>`};
+  return v===1?`<div class="d paco${a}" aria-label="${t.paco}">${toucan}</div>`:`<div class="d${a}" aria-label="${v}">${Array.from({length:9},(_,k)=>P[v].includes(k+1)?'<i></i>':'<span></span>').join('')}</div>`};
 
 const tbl=$('table'),box=$('dice');
 function fit(){
@@ -144,11 +189,11 @@ const ro=new ResizeObserver(fit);ro.observe(tbl);
 
 function texts(){
   document.documentElement.lang=lang;
-  $('lang').textContent=t.other;$('lang').setAttribute('aria-label',t.lang);
   $('minus').setAttribute('aria-label',t.minus);$('plus').setAttribute('aria-label',t.plus);
   $('count').setAttribute('aria-label',t.count);$('cup').setAttribute('aria-label',t.cup);
   if(!$('reset').classList.contains('sure'))$('reset').setAttribute('aria-label',t.reset);
   $('lose').textContent=t.lose;$('win').textContent=t.win;
+  $('color').setAttribute('aria-label',t.color);
 }
 function draw(anim){
   texts();
@@ -174,7 +219,7 @@ function draw(anim){
 const buzz=p=>{if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 function roll(){
   if(shaking)return;
-  if(!st.n){st={n:5,dice:[],open:false};draw();return}
+  if(!st.n){st={n:5,dice:[],open:false};draw();showPick();return}
   st.open=false;st.dice=[];shaking=true;
   tbl.classList.remove('peek','shake');void tbl.offsetWidth;tbl.classList.add('shake');
   draw();buzz([40,50,40,50,40,50,60]);
@@ -192,13 +237,12 @@ $('plus').onclick=()=>change(1);
 $('lose').onclick=()=>change(-1);
 $('win').onclick=()=>change(1);
 $('reveal').onclick=()=>{st.open=!st.open;draw(st.open)};
-$('lang').onclick=()=>{lang=lang==='fr'?'en':'fr';t=T[lang];rbOff();draw()};
 
 const rb=$('reset');let rt;
 const rbOff=()=>{rb.classList.remove('sure');rb.textContent='↺';rb.setAttribute('aria-label',t.reset)};
 rb.onclick=()=>{
   if(!rb.classList.contains('sure')){rb.classList.add('sure');rb.textContent=t.sure;clearTimeout(rt);rt=setTimeout(rbOff,3000);return}
-  clearTimeout(rt);rbOff();st={n:5,dice:[],open:false};draw();$('sum').textContent=t.resetDone;
+  clearTimeout(rt);rbOff();st={n:5,dice:[],open:false};draw();$('sum').textContent=t.resetDone;showPick();
 };
 
 const peek=on=>{if(st.dice.length&&!shaking)tbl.classList.toggle('peek',on)};
@@ -213,7 +257,13 @@ let lock;const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen
 document.addEventListener('pointerdown',()=>{if(!lock)wake()},{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lock=null;wake()}});
 
+$('color').onclick=showPick;
+$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;applyColor();save();home();$('sw').querySelector(`[data-c=${col}]`).focus()};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;t=T[lang];draw();home()};
+$('play').onclick=()=>{$('pick').classList.remove('on');behind(false);$('roll').focus({preventScroll:true})};
+applyColor();
 draw();
+showPick();
 }
 </script>
 </body>

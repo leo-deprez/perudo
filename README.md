@@ -17,19 +17,21 @@
 
 ## Comment jouer
 
-1. **Lancer** : le gobelet se secoue et cache tes dés.
-2. **Garde le doigt sur le gobelet** pour regarder tes dés discrètement.
-3. Au « Dudo », appuie sur **Révéler** pour les montrer à la table.
-4. Manche perdue → **Perdu −1**. Calza réussie → **Calza +1**.
-5. **↺** pour recommencer une partie à 5 dés.
+1. Choisis ta langue et la couleur de tes dés, puis **Jouer**.
+2. **Lancer** : le gobelet se secoue et cache tes dés.
+3. **Garde le doigt sur le gobelet** pour regarder tes dés discrètement.
+4. Au « Dudo », appuie sur **Révéler** pour les montrer à la table.
+5. Manche perdue → **Perdu −1**. Calza réussie → **Calza +1**.
+6. **↺** pour recommencer une partie à 5 dés.
 
-Le 1 (Paco, joker) est dessiné en étoile jaune. Chaque joueur utilise son propre téléphone.
+Le 1 (Paco, joker) est représenté par une tête de toucan. Chaque joueur utilise son propre téléphone.
 
 ## Fonctionnalités
 
 - Jusqu'à 5 dés, tout sur un seul écran
 - Animation de lancer et vibration
-- Français / anglais (bouton **EN / FR**)
+- Français / anglais
+- 6 couleurs de dés
 - Les dés restent en mémoire si l'écran se verrouille
 - Thème clair et sombre
 
@@ -44,7 +46,7 @@ Le 1 (Paco, joker) est dessiné en étoile jaune. Chaque joueur utilise son prop
 
 Missing dice or a cup to play **Perudo** (Liar's dice)? Use your phone instead.
 
-**[Play now → leo-deprez.github.io/perudo](https://leo-deprez.github.io/perudo/)** and tap **EN** to switch to English.
+**[Play now → leo-deprez.github.io/perudo](https://leo-deprez.github.io/perudo/)** and pick English on the home screen.
 
 Roll, hold your finger on the cup to peek, **Reveal** when someone calls "Dudo", then **Lost −1** or **Calza +1**.
 
