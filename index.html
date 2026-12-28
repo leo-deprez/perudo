@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Perudo</title>
 <meta name="claude:search" content="Un lanceur de dés pour jouer au Perudo (Dudo, menteur, liar's dice) sur téléphone quand il manque des dés, en français ou en anglais, sur un seul écran. On secoue un gobelet animé pour lancer jusqu'à 5 dés cachés, on maintient le doigt pour regarder discrètement, on les révèle à la table, puis on perd ou regagne un dé jusqu'à l'élimination. Écran d'accueil pour choisir la langue et la couleur ; gros dés de la couleur choisie à l'accueil, avec une tête de toucan pour le Paco.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
@@ -17,6 +17,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ff7a1a,#2a1205);--deep:light-dark(#c24a00,#4a1f08);--cup:#ff7a1a;--ink:light-dark(#2a1205,#ffe9d6);--die:#fffaf3;--pip:#2a1205;--acc:#1b6fd1;--red:#b3261e}
+:root{--et:env(safe-area-inset-top,0px);--eb:env(safe-area-inset-bottom,0px);--st:var(--et);--sb:var(--eb)}
+/* Ouvert depuis l'écran d'accueil : marges minimales autour de l'encoche et de la barre du bas */
+:root.app{--st:max(var(--et),14px);--sb:max(var(--eb),22px)}
+:root.app.full{--st:max(var(--et),54px);--sb:max(var(--eb),34px)}
+:root.app body{position:fixed;inset:0;height:auto}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden}
@@ -26,10 +31,24 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 button:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+{
+// "full" : iPhone à encoche en plein écran qui n'annonce pas ses zones de sécurité
+const r=document.documentElement,app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const check=()=>{
+  if(!app)return;
+  r.classList.add('app');
+  const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';r.append(d);
+  const top=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();
+  r.classList.toggle('full',navigator.standalone===true&&!top&&innerHeight>innerWidth&&screen.height>=780&&innerHeight>=screen.height-1);
+};
+check();addEventListener('resize',check);addEventListener('load',check);
+}
+</script>
 </head>
 <body>
 <style>
-header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;max-width:720px;width:100%;margin:0 auto}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(10px + var(--st)) 12px 0;max-width:720px;width:100%;margin:0 auto}
 #color{display:grid;place-items:center}
 .count{flex:none;display:flex;align-items:center;background:var(--deep);color:#fff;border-radius:14px;padding:2px}
 .count button{background:transparent;color:#fff;font-size:22px;width:42px;min-height:44px;padding:0}
@@ -86,7 +105,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:720px;widt
 </main>
 
 <style>
-footer{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:720px;width:100%;margin:0 auto;padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+footer{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:720px;width:100%;margin:0 auto;padding:0 12px calc(12px + var(--sb))}
 footer button{font-size:15px;font-weight:700;line-height:1.15}
 #roll{grid-column:1/-1;background:var(--ink);color:var(--bg);font-size:20px;font-weight:800;min-height:56px}
 #reveal{background:#fffaf3;color:#2a1205}
@@ -103,7 +122,7 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 </footer>
 
 <style>
-.pick{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;gap:20px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.pick{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;gap:20px;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb))}
 .pick.on{display:flex}
 .pick h2{margin:0;font-size:clamp(26px,7vw,40px);line-height:1.05;font-weight:800;text-align:center}
 .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,460px)}
@@ -119,8 +138,8 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #play{width:min(100%,460px);min-height:60px;background:var(--ink);color:var(--bg);font-size:22px;font-weight:800}
 #fresh{width:min(100%,460px);background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;margin-top:-8px}
-@media (max-height:620px){.pick{gap:12px}#fresh{margin-top:-4px}#play{min-height:52px}.sw button{padding:8px 6px}.sw button svg{width:44px}}
-@media (max-height:530px){.pick{gap:8px;padding-block:8px}.pick h2{font-size:38px!important}.seg button{min-height:44px}#fresh{margin-top:0}}
+@media (max-height:680px){.pick{gap:12px}#fresh{margin-top:-4px}#play{min-height:52px}.sw button{padding:8px 6px}.sw button svg{width:44px}}
+@media (max-height:530px){.pick{gap:8px;padding-block:calc(8px + var(--st)) calc(8px + var(--sb))}.pick h2{font-size:38px!important}.seg button{min-height:44px}#fresh{margin-top:0}}
 </style>
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickH">
   <h2 id="pickH" aria-label="Perudo">
@@ -178,9 +197,11 @@ if(!T[lang])lang=/^fr/i.test(navigator.language||'')?'fr':'en';
 let t=T[lang],shaking=false,motion=false,col='';
 try{col=localStorage.getItem('perudo-color')||''}catch(e){}
 const save=()=>{try{localStorage.setItem('perudo',JSON.stringify(st));localStorage.setItem('perudo-lang',lang);if(col)localStorage.setItem('perudo-color',col)}catch(e){}};
+const night=matchMedia('(prefers-color-scheme: dark)');
 function applyColor(){const c=C[col]||C.orange,r=document.documentElement.style;
   r.setProperty('--bg',`light-dark(${c[0]},${c[2]})`);r.setProperty('--deep',`light-dark(${c[1]},${c[3]})`);r.setProperty('--cup',c[0]);r.setProperty('--die',c[0]);r.setProperty('--pip',pip(C[col]?col:'orange'));
-  document.querySelector('meta[name=theme-color]').setAttribute('content',c[0])}
+  document.querySelector('meta[name=theme-color]').setAttribute('content',c[night.matches?2:0])}
+night.addEventListener?.('change',applyColor);
 const behind=on=>document.querySelectorAll('header,main,footer').forEach(e=>e.inert=on);
 function home(){
   const c=C[col]?col:'orange',rnd=!MAIN.includes(c);
