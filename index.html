@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Perudo</title>
+<meta name="claude:search" content="Un lanceur de dés pour jouer au Perudo (Dudo, menteur, liar's dice) sur téléphone quand il manque des dés, en français ou en anglais, sur un seul écran. On secoue un gobelet animé pour lancer jusqu'à 5 dés cachés, on maintient le doigt pour regarder discrètement, on les révèle à la table, puis on perd ou regagne un dé jusqu'à l'élimination. Thème orange vif, gros dés dessinés avec le Paco en étoile.">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,22 +28,24 @@ button:disabled{opacity:.4;cursor:default}
 </head>
 <body>
 <style>
-header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;max-width:720px;width:100%;margin:0 auto}
-h1{font-size:clamp(24px,7vw,36px);line-height:1;margin:0 auto 0 0;font-weight:800}
-.count{display:flex;align-items:center;background:var(--deep);color:#fff;border-radius:14px;padding:2px}
-.count button{background:transparent;color:#fff;font-size:22px;width:44px;min-height:44px;padding:0}
-.count b{min-width:4.4em;text-align:center;font-weight:700;font-size:15px}
-#reset{min-height:44px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-size:14px;font-weight:700;padding:0 10px;white-space:nowrap}
-#reset.sure{background:var(--red);color:#fff;box-shadow:none}
+header{flex:none;display:flex;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;max-width:720px;width:100%;margin:0 auto}
+h1{font-size:clamp(22px,7vw,36px);line-height:1;margin:0 auto 0 0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.count{flex:none;display:flex;align-items:center;background:var(--deep);color:#fff;border-radius:14px;padding:2px}
+.count button{background:transparent;color:#fff;font-size:22px;width:42px;min-height:44px;padding:0}
+.count b{min-width:3.8em;text-align:center;font-weight:700;font-size:15px}
+.hb{flex:none;min-height:44px;min-width:44px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-size:15px;font-weight:700;padding:0 8px;white-space:nowrap}
+#reset{font-size:20px}
+#reset.sure{background:var(--red);color:#fff;box-shadow:none;font-size:14px}
 </style>
 <header>
   <h1>Perudo</h1>
-  <div class="count" aria-label="Nombre de dés">
-    <button id="minus" aria-label="Perdre un dé">−</button>
+  <div class="count" id="count">
+    <button id="minus">−</button>
     <b id="nb">5 dés</b>
-    <button id="plus" aria-label="Regagner un dé">+</button>
+    <button id="plus">+</button>
   </div>
-  <button id="reset" aria-label="Réinitialiser la partie à 5 dés">↺ Reset</button>
+  <button class="hb" id="lang">EN</button>
+  <button class="hb" id="reset">↺</button>
 </header>
 
 <style>
@@ -53,12 +56,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:720px;widt
 .d i{width:72%;aspect-ratio:1;border-radius:50%;background:var(--pip);place-self:center}
 .d.paco{background:#ffd23f;place-items:center;grid-template:1fr/1fr;padding:8%}
 .d.paco svg{width:100%;height:100%}
-.d.roll{animation:roll .45s ease-out}
-@keyframes roll{0%{transform:rotate(-200deg) scale(.6);opacity:.3}100%{transform:none;opacity:1}}
+.d.roll{animation:tumble .6s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes tumble{0%{transform:translateY(-70%) rotate(-260deg) scale(.5);opacity:0}60%{transform:translateY(6%) rotate(12deg) scale(1.04);opacity:1}80%{transform:translateY(-3%) rotate(-4deg)}100%{transform:none}}
 .cup{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;padding:12px;text-align:center;background:repeating-linear-gradient(90deg,#5a2408 0 18px,#4a1d06 18px 36px);color:#ffe9d6;transition:transform .25s ease}
-.cup svg{width:min(40%,34vh,180px)}
+.cup svg{width:min(40%,34vh,180px);transform-origin:50% 90%}
 .cup p{margin:0;font-weight:700;font-size:18px}
 .cup small{opacity:.85;font-size:14px}
+.table.shake .cup svg{animation:shake .7s ease-in-out}
+@keyframes shake{0%,100%{transform:none}10%{transform:translate(-10%,-6%) rotate(-14deg)}25%{transform:translate(10%,-10%) rotate(14deg)}40%{transform:translate(-10%,-4%) rotate(-12deg)}55%{transform:translate(9%,-9%) rotate(11deg)}70%{transform:translate(-6%,-3%) rotate(-7deg)}85%{transform:translate(3%,-2%) rotate(3deg)}}
+.table.shake .cup p{animation:pulse .7s ease-in-out}
+@keyframes pulse{50%{transform:scale(1.08)}}
 .table.peek .cup{transform:translateY(-100%)}
 .table.open .cup{display:none}
 .sum{flex:none;margin:0;text-align:center;font-weight:700;font-size:15px;height:1.4em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -66,13 +73,13 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:720px;widt
 <main>
   <div class="table" id="table">
     <div class="dice" id="dice"></div>
-    <div class="cup" id="cup" role="button" tabindex="0" aria-label="Maintenir pour regarder ses dés">
+    <div class="cup" id="cup" role="button" tabindex="0">
       <svg viewBox="0 0 100 90" aria-hidden="true"><path d="M18 8h64l-10 74H28z" fill="#ff7a1a"/><path d="M14 4h72v10H14zM24 82h52v6H24z" fill="#ffd23f"/><path d="M30 30h40M33 50h34" stroke="#c24a00" stroke-width="4" stroke-linecap="round"/></svg>
-      <p id="cupTxt">Lance tes dés</p>
-      <small id="cupSub">Puis maintiens le doigt ici pour regarder</small>
+      <p id="cupTxt"></p>
+      <small id="cupSub"></small>
     </div>
   </div>
-  <p class="sum" id="sum"></p>
+  <p class="sum" id="sum" aria-live="polite"></p>
 </main>
 
 <style>
@@ -86,28 +93,47 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 @media (max-height:560px){#roll{min-height:48px;font-size:18px}.cup small{display:none}}
 </style>
 <footer>
-  <button id="roll">Lancer</button>
-  <button id="reveal" aria-pressed="false">Révéler</button>
-  <button id="lose">Perdu −1</button>
-  <button id="win">Calza +1</button>
+  <button id="roll"></button>
+  <button id="reveal" aria-pressed="false"></button>
+  <button id="lose"></button>
+  <button id="win"></button>
 </footer>
 
 <script>
 {
 const $=i=>document.getElementById(i);
+const T={
+  fr:{die:'dé',dice:'dés',out:'Éliminé',roll:'Lancer',newGame:'Nouvelle partie',reveal:'Révéler',hide:'Cacher',lose:'Perdu −1',win:'Calza +1',sure:'Sûr ?',
+    start:'Lance tes dés',startSub:'Puis maintiens le doigt ici pour regarder',hidden:'Dés cachés',hiddenSub:'Maintiens le doigt pour regarder',
+    shaking:'Ça secoue…',outTitle:'Tu es éliminé',outSub:'Appuie sur Nouvelle partie pour rejouer',
+    lost:n=>`Un dé en moins, il t'en reste ${n}`,won:n=>`Un dé regagné, tu en as ${n}`,gone:'Plus de dés : tu es éliminé',resetDone:'Partie réinitialisée : 5 dés',
+    paco:'Paco',minus:'Perdre un dé',plus:'Regagner un dé',count:'Nombre de dés',reset:'Réinitialiser la partie à 5 dés',lang:'Switch to English',cup:'Maintenir pour regarder ses dés',other:'EN'},
+  en:{die:'die',dice:'dice',out:'Out',roll:'Roll',newGame:'New game',reveal:'Reveal',hide:'Hide',lose:'Lost −1',win:'Calza +1',sure:'Sure?',
+    start:'Roll your dice',startSub:'Then hold your finger here to peek',hidden:'Dice hidden',hiddenSub:'Hold your finger to peek',
+    shaking:'Shaking…',outTitle:"You're out",outSub:'Tap New game to play again',
+    lost:n=>`One die down, ${n} left`,won:n=>`Die won back, you have ${n}`,gone:"No dice left: you're out",resetDone:'Game reset: 5 dice',
+    paco:'Paco',minus:'Lose a die',plus:'Win a die back',count:'Number of dice',reset:'Reset the game to 5 dice',lang:'Passer en français',cup:'Hold to peek at your dice',other:'FR'}
+};
 const P={1:[5],2:[3,7],3:[3,5,7],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 const star='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l12 30 32 2-25 20 9 32-28-18-28 18 9-32L6 38l32-2z" fill="#c24a00"/><circle cx="50" cy="52" r="9" fill="#fffaf3"/></svg>';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let st={n:5,dice:[],open:false};
 try{const s=JSON.parse(localStorage.getItem('perudo')||'null');if(s&&typeof s.n==='number')st=s}catch(e){}
-const save=()=>{try{localStorage.setItem('perudo',JSON.stringify(st))}catch(e){}};
-const face=(v,anim)=>v===1?`<div class="d paco${anim}" aria-label="Paco">${star}</div>`:`<div class="d${anim}" aria-label="${v}">${Array.from({length:9},(_,k)=>P[v].includes(k+1)?'<i></i>':'<span></span>').join('')}</div>`;
+let lang='fr';
+try{lang=localStorage.getItem('perudo-lang')||''}catch(e){}
+if(!T[lang])lang=/^fr/i.test(navigator.language||'')?'fr':'en';
+let t=T[lang],shaking=false;
+const save=()=>{try{localStorage.setItem('perudo',JSON.stringify(st));localStorage.setItem('perudo-lang',lang)}catch(e){}};
+
+const face=(v,anim,i)=>{const a=anim?` roll" style="animation-delay:${i*70}ms`:'';
+  return v===1?`<div class="d paco${a}" aria-label="${t.paco}">${star}</div>`:`<div class="d${a}" aria-label="${v}">${Array.from({length:9},(_,k)=>P[v].includes(k+1)?'<i></i>':'<span></span>').join('')}</div>`};
 
 const tbl=$('table'),box=$('dice');
 function fit(){
   const n=Math.max(1,st.dice.length||st.n),cs=getComputedStyle(tbl);
   const W=tbl.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   const H=tbl.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-6;
-  let best={s:0,c:1};
+  let best={s:0,c:1,g:12};
   for(let c=1;c<=n;c++){const r=Math.ceil(n/c),g=Math.max(8,Math.min(W,H)*.04);
     const s=Math.min((W-g*(c-1))/c,(H-g*(r-1))/r);if(s>best.s)best={s,c,g}}
   const s=Math.floor(Math.min(best.s,220));
@@ -116,48 +142,66 @@ function fit(){
 }
 const ro=new ResizeObserver(fit);ro.observe(tbl);
 
+function texts(){
+  document.documentElement.lang=lang;
+  $('lang').textContent=t.other;$('lang').setAttribute('aria-label',t.lang);
+  $('minus').setAttribute('aria-label',t.minus);$('plus').setAttribute('aria-label',t.plus);
+  $('count').setAttribute('aria-label',t.count);$('cup').setAttribute('aria-label',t.cup);
+  if(!$('reset').classList.contains('sure'))$('reset').setAttribute('aria-label',t.reset);
+  $('lose').textContent=t.lose;$('win').textContent=t.win;
+}
 function draw(anim){
-  $('nb').textContent=st.n?st.n+(st.n>1?' dés':' dé'):'Éliminé';
-  $('roll').textContent=st.n?'Lancer':'Nouvelle partie';
-  $('lose').disabled=!st.n;$('win').disabled=!st.n||st.n>=5;
+  texts();
+  $('nb').textContent=st.n?st.n+' '+(st.n>1?t.dice:t.die):t.out;
+  $('roll').textContent=st.n?t.roll:t.newGame;
+  $('roll').disabled=shaking;
+  $('lose').disabled=!st.n||shaking;$('win').disabled=!st.n||st.n>=5||shaking;
   $('minus').disabled=!st.n;$('plus').disabled=st.n>=5;
-  box.innerHTML=st.dice.map(v=>face(v,anim?' roll':'')).join('');
+  box.innerHTML=st.dice.map((v,i)=>face(v,anim,i)).join('');
   fit();
   const has=st.dice.length>0;
-  $('cupTxt').textContent=!st.n?'Tu es éliminé':has?'Dés cachés':'Lance tes dés';
-  $('cupSub').textContent=!st.n?'Appuie sur Nouvelle partie pour rejouer':has?'Maintiens le doigt pour regarder':'Puis maintiens le doigt ici pour regarder';
+  $('cupTxt').textContent=shaking?t.shaking:!st.n?t.outTitle:has?t.hidden:t.start;
+  $('cupSub').textContent=shaking?'\u00a0':!st.n?t.outSub:has?t.hiddenSub:t.startSub;
   tbl.classList.toggle('open',st.open);
   $('reveal').setAttribute('aria-pressed',st.open);
-  $('reveal').textContent=st.open?'Cacher':'Révéler';
+  $('reveal').textContent=st.open?t.hide:t.reveal;
+  $('reveal').disabled=!has||shaking;
   if(st.open&&has){const c={};st.dice.forEach(v=>c[v]=(c[v]||0)+1);
-    $('sum').textContent=[2,3,4,5,6].filter(v=>c[v]).map(v=>`${c[v]}×${v}`).concat(c[1]?[`${c[1]} Paco`]:[]).join(' · ');
+    $('sum').textContent=[2,3,4,5,6].filter(v=>c[v]).map(v=>`${c[v]}×${v}`).concat(c[1]?[`${c[1]} ${t.paco}`]:[]).join(' · ');
   }else $('sum').textContent='';
   save();
 }
 const buzz=p=>{if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 function roll(){
+  if(shaking)return;
   if(!st.n){st={n:5,dice:[],open:false};draw();return}
-  st.dice=Array.from({length:st.n},()=>1+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*6)).sort((a,b)=>a-b);
-  st.open=false;draw(true);buzz(60);
+  st.open=false;st.dice=[];shaking=true;
+  tbl.classList.remove('peek','shake');void tbl.offsetWidth;tbl.classList.add('shake');
+  draw();buzz([40,50,40,50,40,50,60]);
+  setTimeout(()=>{
+    st.dice=Array.from({length:st.n},()=>1+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*6)).sort((a,b)=>a-b);
+    shaking=false;tbl.classList.remove('shake');draw();buzz(30);
+  },reduce?150:700);
 }
-const change=d=>{const n=Math.max(0,Math.min(5,st.n+d));if(n===st.n)return;st.n=n;st.dice=[];st.open=false;draw();
-  $('sum').textContent=!n?'Plus de dés : tu es éliminé':d<0?`Un dé en moins, il t'en reste ${n}`:`Un dé regagné, tu en as ${n}`;
+const change=d=>{const n=Math.max(0,Math.min(5,st.n+d));if(n===st.n||shaking)return;st.n=n;st.dice=[];st.open=false;draw();
+  $('sum').textContent=!n?t.gone:d<0?t.lost(n):t.won(n);
   buzz(d<0?[80,60,80]:60)};
 $('roll').onclick=roll;
 $('minus').onclick=()=>change(-1);
 $('plus').onclick=()=>change(1);
 $('lose').onclick=()=>change(-1);
 $('win').onclick=()=>change(1);
-$('reveal').onclick=()=>{st.open=!st.open;draw()};
+$('reveal').onclick=()=>{st.open=!st.open;draw(st.open)};
+$('lang').onclick=()=>{lang=lang==='fr'?'en':'fr';t=T[lang];rbOff();draw()};
 
 const rb=$('reset');let rt;
-const rbOff=()=>{rb.classList.remove('sure');rb.textContent='↺ Reset'};
+const rbOff=()=>{rb.classList.remove('sure');rb.textContent='↺';rb.setAttribute('aria-label',t.reset)};
 rb.onclick=()=>{
-  if(!rb.classList.contains('sure')){rb.classList.add('sure');rb.textContent='Sûr ?';clearTimeout(rt);rt=setTimeout(rbOff,3000);return}
-  clearTimeout(rt);rbOff();st={n:5,dice:[],open:false};draw();$('sum').textContent='Partie réinitialisée : 5 dés';
+  if(!rb.classList.contains('sure')){rb.classList.add('sure');rb.textContent=t.sure;clearTimeout(rt);rt=setTimeout(rbOff,3000);return}
+  clearTimeout(rt);rbOff();st={n:5,dice:[],open:false};draw();$('sum').textContent=t.resetDone;
 };
 
-const peek=on=>{if(st.dice.length)tbl.classList.toggle('peek',on)};
+const peek=on=>{if(st.dice.length&&!shaking)tbl.classList.toggle('peek',on)};
 const cup=$('cup');
 cup.addEventListener('pointerdown',e=>{e.preventDefault();peek(true)});
 ['pointerup','pointerleave','pointercancel'].forEach(x=>cup.addEventListener(x,()=>peek(false)));
