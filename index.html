@@ -35,6 +35,9 @@ header{flex:none;display:flex;align-items:center;justify-content:space-between;g
 .count button{background:transparent;color:#fff;font-size:22px;width:42px;min-height:44px;padding:0}
 .count b{min-width:3.8em;text-align:center;font-weight:700;font-size:15px}
 .hb{flex:none;min-height:44px;min-width:44px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-size:15px;font-weight:700;padding:0 8px;white-space:nowrap}
+.hr{flex:none;display:flex;gap:6px}
+@media (max-width:350px){.count button{width:34px}.count b{min-width:3.4em}}
+#snd{display:grid;place-items:center}
 #reset{font-size:20px}
 #reset.sure{background:var(--red);color:#fff;box-shadow:none;font-size:14px}
 </style>
@@ -45,7 +48,7 @@ header{flex:none;display:flex;align-items:center;justify-content:space-between;g
     <b id="nb">5 dés</b>
     <button id="plus">+</button>
   </div>
-  <button class="hb" id="reset">↺</button>
+  <div class="hr"><button class="hb" id="snd"></button><button class="hb" id="reset">↺</button></div>
 </header>
 
 <style>
@@ -138,13 +141,13 @@ const T={
     start:'Lance tes dés',startSub:'Puis maintiens le doigt ici pour regarder',shakeSub:'Secoue ton téléphone ou appuie sur Lancer',hidden:'Dés cachés',hiddenSub:'Maintiens le doigt pour regarder',
     shaking:'Lancement des dés…',outTitle:'Tu es éliminé',outSub:'Appuie sur Nouvelle partie pour rejouer',
     lost:n=>`Un dé en moins, il t'en reste ${n}`,won:n=>`Un dé regagné, tu en as ${n}`,gone:'Plus de dés : tu es éliminé',resetDone:'Partie réinitialisée : 5 dés',
-    paco:'Paco',minus:'Perdre un dé',plus:'Regagner un dé',count:'Nombre de dés',reset:'Réinitialiser la partie à 5 dés',cup:'Maintenir pour regarder ses dés',pick:'Couleur de tes dés',play:'Jouer',resume:'Reprendre la partie',color:'Accueil : langue et couleur',
+    paco:'Paco',minus:'Perdre un dé',plus:'Regagner un dé',count:'Nombre de dés',son:'Son',reset:'Réinitialiser la partie à 5 dés',cup:'Maintenir pour regarder ses dés',pick:'Couleur de tes dés',play:'Jouer',resume:'Reprendre la partie',color:'Accueil : langue et couleur',
     cols:{orange:'Orange',random:'Aléatoire',blue:'Bleu',green:'Vert',yellow:'Jaune',purple:'Violet'}},
   en:{die:'die',dice:'dice',out:'Out',roll:'Roll',newGame:'New game',reveal:'Reveal',hide:'Hide',lose:'Lost −1',win:'Calza +1',sure:'Sure?',
     start:'Roll your dice',startSub:'Then hold your finger here to peek',shakeSub:'Shake your phone or tap Roll',hidden:'Dice hidden',hiddenSub:'Hold your finger to peek',
     shaking:'Rolling the dice…',outTitle:"You're out",outSub:'Tap New game to play again',
     lost:n=>`One die down, ${n} left`,won:n=>`Die won back, you have ${n}`,gone:"No dice left: you're out",resetDone:'Game reset: 5 dice',
-    paco:'Paco',minus:'Lose a die',plus:'Win a die back',count:'Number of dice',reset:'Reset the game to 5 dice',cup:'Hold to peek at your dice',pick:'Your dice color',play:'Play',resume:'Resume game',color:'Home: language and color',
+    paco:'Paco',minus:'Lose a die',plus:'Win a die back',count:'Number of dice',son:'Sound',reset:'Reset the game to 5 dice',cup:'Hold to peek at your dice',pick:'Your dice color',play:'Play',resume:'Resume game',color:'Home: language and color',
     cols:{orange:'Orange',random:'Random',blue:'Blue',green:'Green',yellow:'Yellow',purple:'Purple'}}
 };
 const P={1:[5],2:[3,7],3:[3,5,7],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
@@ -210,7 +213,7 @@ function texts(){
   $('count').setAttribute('aria-label',t.count);$('cup').setAttribute('aria-label',t.cup);
   if(!$('reset').classList.contains('sure'))$('reset').setAttribute('aria-label',t.reset);
   $('lose').textContent=t.lose;$('win').textContent=t.win;
-  $('color').setAttribute('aria-label',t.color);
+  $('color').setAttribute('aria-label',t.color);$('snd').setAttribute('aria-label',t.son);
 }
 function draw(anim){
   texts();
@@ -233,13 +236,51 @@ function draw(anim){
   }else $('sum').textContent='';
   save();
 }
+// Sons générés par le navigateur, aucun fichier audio
+let ac,out,noise,sound=true;
+try{sound=localStorage.getItem('perudo-sound')!=='0'}catch(e){}
+function audio(){
+  if(!sound)return null;
+  try{
+    if(!ac){
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      out=ac.createDynamicsCompressor();out.connect(ac.destination);
+      noise=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);
+      const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    }
+    if(ac.state!=='running')ac.resume()?.catch(()=>{});
+    return ac;
+  }catch(e){return null}
+}
+const env=(at,v,dur)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+dur);g.connect(out);return g};
+function knock(d,f,v,dur=.05){
+  const at=ac.currentTime+d,n=ac.createBufferSource(),b=ac.createBiquadFilter();
+  n.buffer=noise;b.type='bandpass';b.frequency.value=f;b.Q.value=2.5;n.connect(b);b.connect(env(at,v,dur));n.start(at,Math.random()*.1,dur+.02);
+}
+function tone(d,f,dur,v,type='triangle',to=f){
+  const at=ac.currentTime+d,o=ac.createOscillator();
+  o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(to,at+dur);o.connect(env(at,v,dur));o.start(at);o.stop(at+dur+.02);
+}
+const S={
+  roll(n){for(let i=0;i<8+n*4;i++)knock(Math.random()*.62,1400+Math.random()*2200,.35+Math.random()*.5);knock(.7,260,1.2,.14);tone(.7,130,.14,.5,'sine',60)},
+  reveal(n){for(let i=0;i<n;i++){const d=.12+i*.07;knock(d,1900+i*160,.8,.06);tone(d,420+i*70,.09,.22)}},
+  hide(){knock(0,420,2.5,.16);tone(0,210,.18,.8,'sine',90)},
+  lose(){tone(0,392,.18,.3);tone(.16,262,.32,.3,'triangle',220)},
+  out(){[392,349,311,233].forEach((f,i)=>tone(i*.2,f,i===3?.7:.2,.3,'triangle',i===3?175:f))},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(i*.09,f,i===3?.35:.14,.28))},
+  tap(){tone(0,620,.07,.2,'sine',820)}
+};
+const play=(k,n)=>{if(audio())try{S[k](n)}catch(e){}};
+const sndIcon=()=>{$('snd').innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${sound?'<path d="M15.500 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>':'<path d="m16 9.500 5 5m0-5-5 5"/>'}</svg>`;$('snd').setAttribute('aria-pressed',sound)};
+$('snd').onclick=()=>{sound=!sound;try{localStorage.setItem('perudo-sound',sound?'1':'0')}catch(e){}sndIcon();play('tap')};
+sndIcon();
 const buzz=p=>{if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 function roll(){
   if(shaking)return;
   if(!st.n){st={n:5,dice:[],open:false};draw();showPick();return}
   st.open=false;st.dice=[];shaking=true;
   tbl.classList.remove('peek','shake');void tbl.offsetWidth;tbl.classList.add('shake');
-  draw();buzz([40,50,40,50,40,50,60]);
+  draw();buzz([40,50,40,50,40,50,60]);play('roll',st.n);
   setTimeout(()=>{
     st.dice=Array.from({length:st.n},()=>1+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*6)).sort((a,b)=>a-b);
     shaking=false;tbl.classList.remove('shake');draw();buzz(30);
@@ -247,13 +288,13 @@ function roll(){
 }
 const change=d=>{const n=Math.max(0,Math.min(5,st.n+d));if(n===st.n||shaking)return;st.n=n;st.dice=[];st.open=false;draw();
   $('sum').textContent=!n?t.gone:d<0?t.lost(n):t.won(n);
-  buzz(d<0?[80,60,80]:60)};
+  buzz(d<0?[80,60,80]:60);play(!n?'out':d<0?'lose':'win')};
 $('roll').onclick=roll;
 $('minus').onclick=()=>change(-1);
 $('plus').onclick=()=>change(1);
 $('lose').onclick=()=>change(-1);
 $('win').onclick=()=>change(1);
-$('reveal').onclick=()=>{st.open=!st.open;draw(st.open)};
+$('reveal').onclick=()=>{st.open=!st.open;draw(st.open);play(st.open?'reveal':'hide',st.dice.length)};
 
 const rb=$('reset');let rt;
 const rbOff=()=>{rb.classList.remove('sure');rb.textContent='↺';rb.setAttribute('aria-label',t.reset)};
@@ -300,10 +341,10 @@ document.addEventListener('pointerdown',()=>{if(!lock)wake()},{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lock=null;wake()}});
 
 $('color').onclick=showPick;
-$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;col=k==='random'?draw20():k;applyColor();save();home();$('sw').querySelector(`[data-c=${k}]`).focus()};
+$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;col=k==='random'?draw20():k;applyColor();save();home();play('tap');$('sw').querySelector(`[data-c=${k}]`).focus()};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;t=T[lang];draw();home()};
 $('fresh').onclick=()=>{st={n:5,dice:[],open:false};draw();$('play').click()};
-$('play').onclick=()=>{askMotion();$('pick').classList.remove('on');behind(false);$('roll').focus({preventScroll:true})};
+$('play').onclick=()=>{askMotion();play('tap');$('pick').classList.remove('on');behind(false);$('roll').focus({preventScroll:true})};
 $('logo').innerHTML=toucan;
 applyColor();
 draw();
