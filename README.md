@@ -18,7 +18,7 @@
 ## Comment jouer
 
 1. Choisis ta langue et la couleur de tes dés, puis **Jouer**.
-2. **Lancer** : le gobelet se secoue et cache tes dés.
+2. **Lancer**, ou secoue ton téléphone : le gobelet se secoue et cache tes dés.
 3. **Garde le doigt sur le gobelet** pour regarder tes dés discrètement.
 4. Au « Dudo », appuie sur **Révéler** pour les montrer à la table.
 5. Manche perdue → **Perdu −1**. Calza réussie → **Calza +1**.

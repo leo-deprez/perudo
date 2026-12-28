@@ -130,13 +130,13 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 const $=i=>document.getElementById(i);
 const T={
   fr:{die:'dé',dice:'dés',out:'Éliminé',roll:'Lancer',newGame:'Nouvelle partie',reveal:'Révéler',hide:'Cacher',lose:'Perdu −1',win:'Calza +1',sure:'Sûr ?',
-    start:'Lance tes dés',startSub:'Puis maintiens le doigt ici pour regarder',hidden:'Dés cachés',hiddenSub:'Maintiens le doigt pour regarder',
+    start:'Lance tes dés',startSub:'Puis maintiens le doigt ici pour regarder',shakeSub:'Secoue ton téléphone ou appuie sur Lancer',hidden:'Dés cachés',hiddenSub:'Maintiens le doigt pour regarder',
     shaking:'Lancement des dés…',outTitle:'Tu es éliminé',outSub:'Appuie sur Nouvelle partie pour rejouer',
     lost:n=>`Un dé en moins, il t'en reste ${n}`,won:n=>`Un dé regagné, tu en as ${n}`,gone:'Plus de dés : tu es éliminé',resetDone:'Partie réinitialisée : 5 dés',
     paco:'Paco',minus:'Perdre un dé',plus:'Regagner un dé',count:'Nombre de dés',reset:'Réinitialiser la partie à 5 dés',cup:'Maintenir pour regarder ses dés',pick:'Couleur de tes dés',play:'Jouer',resume:'Reprendre la partie',color:'Accueil : langue et couleur',
     cols:{orange:'Orange',red:'Rouge',blue:'Bleu',green:'Vert',yellow:'Jaune',purple:'Violet'}},
   en:{die:'die',dice:'dice',out:'Out',roll:'Roll',newGame:'New game',reveal:'Reveal',hide:'Hide',lose:'Lost −1',win:'Calza +1',sure:'Sure?',
-    start:'Roll your dice',startSub:'Then hold your finger here to peek',hidden:'Dice hidden',hiddenSub:'Hold your finger to peek',
+    start:'Roll your dice',startSub:'Then hold your finger here to peek',shakeSub:'Shake your phone or tap Roll',hidden:'Dice hidden',hiddenSub:'Hold your finger to peek',
     shaking:'Rolling the dice…',outTitle:"You're out",outSub:'Tap New game to play again',
     lost:n=>`One die down, ${n} left`,won:n=>`Die won back, you have ${n}`,gone:"No dice left: you're out",resetDone:'Game reset: 5 dice',
     paco:'Paco',minus:'Lose a die',plus:'Win a die back',count:'Number of dice',reset:'Reset the game to 5 dice',cup:'Hold to peek at your dice',pick:'Your dice color',play:'Play',resume:'Resume game',color:'Home: language and color',
@@ -154,7 +154,7 @@ try{const s=JSON.parse(localStorage.getItem('perudo')||'null');if(s&&typeof s.n=
 let lang='fr';
 try{lang=localStorage.getItem('perudo-lang')||''}catch(e){}
 if(!T[lang])lang=/^fr/i.test(navigator.language||'')?'fr':'en';
-let t=T[lang],shaking=false,col='';
+let t=T[lang],shaking=false,motion=false,col='';
 try{col=localStorage.getItem('perudo-color')||''}catch(e){}
 const save=()=>{try{localStorage.setItem('perudo',JSON.stringify(st));localStorage.setItem('perudo-lang',lang);if(col)localStorage.setItem('perudo-color',col)}catch(e){}};
 function applyColor(){const c=C[col]||C.orange,r=document.documentElement.style;
@@ -206,7 +206,7 @@ function draw(anim){
   fit();
   const has=st.dice.length>0;
   $('cupTxt').textContent=shaking?t.shaking:!st.n?t.outTitle:has?t.hidden:t.start;
-  $('cupSub').textContent=shaking?'\u00a0':!st.n?t.outSub:has?t.hiddenSub:t.startSub;
+  $('cupSub').textContent=shaking?'\u00a0':!st.n?t.outSub:has?t.hiddenSub:motion?t.shakeSub:t.startSub;
   tbl.classList.toggle('open',st.open);
   $('reveal').setAttribute('aria-pressed',st.open);
   $('reveal').textContent=st.open?t.hide:t.reveal;
@@ -253,6 +253,31 @@ cup.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDef
 cup.addEventListener('keyup',()=>peek(false));
 cup.addEventListener('contextmenu',e=>e.preventDefault());
 
+// Secouer le téléphone pour lancer. Ignoré tant que des dés sont cachés, pour ne pas perdre son lancer.
+let hits=[],listening=false;
+function onMotion(e){
+  const a=e.acceleration,g=e.accelerationIncludingGravity;
+  const m=a&&a.x!=null?Math.hypot(a.x,a.y,a.z):g&&g.x!=null?Math.abs(Math.hypot(g.x,g.y,g.z)-9.8):null;
+  if(m===null)return;
+  if(!motion){motion=true;if(st.n&&!st.dice.length&&!shaking)$('cupSub').textContent=t.shakeSub}
+  const now=performance.now();
+  hits=hits.filter(x=>now-x<1000);
+  if(m<14||hits.length&&now-hits[hits.length-1]<90)return;
+  hits.push(now);
+  if(hits.length<3)return;
+  hits=[];
+  if(shaking||!st.n||$('pick').classList.contains('on')||st.dice.length&&!st.open)return;
+  roll();
+}
+async function askMotion(){
+  if(listening||!('DeviceMotionEvent' in window))return;
+  try{
+    // iOS exige une autorisation, demandée depuis un appui
+    if(DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')return;
+    if(!listening){listening=true;addEventListener('devicemotion',onMotion)}
+  }catch(e){}
+}
+
 let lock;const wake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch(e){}};
 document.addEventListener('pointerdown',()=>{if(!lock)wake()},{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lock=null;wake()}});
@@ -260,7 +285,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('color').onclick=showPick;
 $('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;applyColor();save();home();$('sw').querySelector(`[data-c=${col}]`).focus()};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;t=T[lang];draw();home()};
-$('play').onclick=()=>{$('pick').classList.remove('on');behind(false);$('roll').focus({preventScroll:true})};
+$('play').onclick=()=>{askMotion();$('pick').classList.remove('on');behind(false);$('roll').focus({preventScroll:true})};
 applyColor();
 draw();
 showPick();
