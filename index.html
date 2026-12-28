@@ -100,7 +100,7 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 </footer>
 
 <style>
-.pick{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.pick{position:fixed;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;gap:20px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 .pick.on{display:flex}
 .pick h2{margin:0;font-size:clamp(26px,7vw,40px);line-height:1.05;font-weight:800;text-align:center}
 .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,460px)}
@@ -115,7 +115,8 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
 .seg button{flex:1;background:transparent;color:var(--ink);font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #play{width:min(100%,460px);min-height:60px;background:var(--ink);color:var(--bg);font-size:22px;font-weight:800}
-@media (max-height:620px){.pick{gap:12px}.sw button{padding:8px 6px}.sw button svg{width:44px}}
+#fresh{width:min(100%,460px);background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;margin-top:-8px}
+@media (max-height:620px){.pick{gap:12px}#fresh{margin-top:-4px}#play{min-height:52px}.sw button{padding:8px 6px}.sw button svg{width:44px}}
 </style>
 <div class="pick" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickH">
   <h2 id="pickH"><span id="logo"></span>Perudo</h2>
@@ -126,6 +127,7 @@ footer button{font-size:15px;font-weight:700;line-height:1.15}
   <p id="pickT"></p>
   <div class="sw" id="sw"></div>
   <button id="play"></button>
+  <button id="fresh" hidden></button>
 </div>
 
 <script>
@@ -179,7 +181,9 @@ function home(){
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   $('sw').innerHTML=MAIN.map(k=>`<button data-c="${k}" aria-pressed="${k===c}">${dieSvg(k)}${t.cols[k]}</button>`).join('')+
     `<button data-c="random" aria-pressed="${rnd}">${randSvg(c)}${t.cols.random}</button>`;
-  $('play').textContent=st.n<5||st.dice.length?t.resume:t.play;
+  const going=st.n<5||st.dice.length>0;
+  $('play').textContent=going?t.resume:t.play;
+  $('fresh').textContent=t.newGame;$('fresh').hidden=!going;
 }
 function showPick(){home();$('pick').classList.add('on');behind(true)}
 
@@ -298,6 +302,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('color').onclick=showPick;
 $('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c;col=k==='random'?draw20():k;applyColor();save();home();$('sw').querySelector(`[data-c=${k}]`).focus()};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;t=T[lang];draw();home()};
+$('fresh').onclick=()=>{st={n:5,dice:[],open:false};draw();$('play').click()};
 $('play').onclick=()=>{askMotion();$('pick').classList.remove('on');behind(false);$('roll').focus({preventScroll:true})};
 $('logo').innerHTML=toucan;
 applyColor();
