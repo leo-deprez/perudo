@@ -34,6 +34,7 @@ Le 1 (Paco, joker) est représenté par une tête de toucan. Chaque joueur utili
 - 5 couleurs de dés, plus un dé aléatoire (20 couleurs surprises)
 - Les dés restent en mémoire si l'écran se verrouille
 - Thème clair et sombre
+- Fonctionne sans internet après une première ouverture
 
 ## Ajouter à l'écran d'accueil
 
@@ -52,4 +53,4 @@ Roll, hold your finger on the cup to peek, **Reveal** when someone calls "Dudo",
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Léo Déprez
+[MIT](LICENSE) © 2026 Léo Déprez. Police Rubik sous licence [OFL](fonts/OFL.txt).
